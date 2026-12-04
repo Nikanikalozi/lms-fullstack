@@ -1,0 +1,42 @@
+<div class="container" style="padding: 20px;">
+  
+  <!-- კურსზე ჩარიცხვის ფორმა -->
+  <div style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; margin-bottom: 30px; background-color: #f9f9f9;">
+    <h2>Enroll in a Course</h2>
+
+    <div style="margin-bottom: 15px;">
+      <input type="number" [(ngModel)]="userId" placeholder="User ID (Student ID)" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input type="number" [(ngModel)]="courseId" placeholder="Course ID" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <button (click)="createEnrolment()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Enroll
+    </button>
+  </div>
+
+  <hr style="margin: 30px 0;">
+
+  <h1>Enrolments (Total: {{ enrolments.length }})</h1>
+
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="margin-right: 15px;">Back to Dashboard</a>
+    <a routerLink="/courses">View Courses</a>
+  </div>
+
+  <hr style="margin: 20px 0;">
+
+  <!-- ჩარიცხვების სია -->
+  <div *ngFor="let enrolment of enrolments" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 6px; background: #fff;">
+    <h3>Enrolment #{{ enrolment.id }}</h3>
+    <p><strong>User ID:</strong> {{ enrolment.userId }}</p>
+    <p><strong>Course ID:</strong> {{ enrolment.courseId }}</p>
+
+    <button (click)="deleteEnrolment(enrolment.id)" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+      Cancel Enrolment
+    </button>
+  </div>
+
+</div>

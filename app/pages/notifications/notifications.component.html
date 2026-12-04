@@ -1,0 +1,31 @@
+<div class="container" style="padding: 20px;">
+  <h2>Notifications (Total: {{ roleNotifications.length > 0 ? roleNotifications.length : notifications.length }})</h2>
+  
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="margin-right: 15px;">Back to Dashboard</a>
+    <a routerLink="/chat" style="margin-right: 15px;">Chat</a>
+    <a routerLink="/assignments" style="margin-right: 15px;">Assignments</a>
+    <a routerLink="/submissions" style="margin-right: 15px;">Submissions</a>
+  </div>
+
+  <hr style="margin: 20px 0;">
+
+  <div *ngIf="roleNotifications.length === 0 && notifications.length === 0">No notifications available.</div>
+
+  <!-- როლზე მორგებული ნოტიფიკაციები -->
+  <div *ngFor="let item of roleNotifications" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 6px; background: #fff;">
+    <p style="margin: 0 0 6px 0;"><strong>{{ item.title }}</strong></p>
+    <p *ngIf="item.subtitle" style="margin: 0 0 6px 0; font-size: 13px; opacity: 0.8;">{{ item.subtitle }}</p>
+    <p *ngIf="item.createdAt" style="margin: 0;"><small>Date: {{ item.createdAt | date:'medium' }}</small></p>
+  </div>
+
+  <!-- ბექენდის პირდაპირი Notification ჩანაწერები (თუ არსებობს) -->
+  <div *ngFor="let notification of notifications" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 6px; background: #fff;">
+    <p>{{ notification.message || notification.content }}</p>
+    <p><small>Date: {{ notification.createdAt | date:'medium' }}</small></p>
+
+    <button (click)="deleteNotification(notification.id)" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 5px;">
+      Delete
+    </button>
+  </div>
+</div>

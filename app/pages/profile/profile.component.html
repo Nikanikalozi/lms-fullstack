@@ -1,0 +1,76 @@
+<div class="profile-container" style="max-width: 600px; margin: 30px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px;">
+  
+  <button (click)="goBack()" style="margin-bottom: 15px;">← უკან Dashboard-ზე</button>
+  
+  <h2>მომხმარებლის პროფილი</h2>
+
+  <div *ngIf="isLoading">
+    <p>მონაცემები იტვირთება...</p>
+  </div>
+
+  <div *ngIf="!isLoading && user">
+    <!-- ავატარის სურათის წინასწარი გადახედვა (Preview) -->
+    <div style="text-align: center; margin-bottom: 20px;">
+      <img 
+        [src]="avatarUrl || 'assets/default-avatar.png'" 
+        alt="Avatar" 
+        style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 2px solid #555;"
+        (error)="$event.target.src='https://via.placeholder.com/120?text=Avatar'"
+      >
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <strong>სახელი / ელ.ფოსტა:</strong> {{ user.email || user.username }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <strong>როლი:</strong> {{ user.role || 'მომხმარებელი' }}
+    </div>
+
+    <div *ngIf="isTeacher() && subject" style="margin-bottom: 15px;">
+      <strong>საგანი:</strong> {{ subject }}
+    </div>
+
+    <hr>
+
+    <h3>პროფილის რედაქტირება</h3>
+
+    <div *ngIf="isTeacher()" style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px;"><strong>საგანი / სფერო (თავისუფალი ტექსტით):</strong></label>
+      <input 
+        type="text" 
+        [(ngModel)]="subject" 
+        placeholder="ჩაწერეთ ნებისმიერი საგანი ან სფერო..." 
+        style="width: 100%; padding: 8px; box-sizing: border-box;"
+      >
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px;"><strong>ავატარის სურათის URL:</strong></label>
+      <input 
+        type="text" 
+        [(ngModel)]="avatarUrl" 
+        placeholder="https://example.com/my-photo.jpg" 
+        style="width: 100%; padding: 8px; box-sizing: border-box;"
+      >
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px;"><strong>ჩემ შესახებ (About Me):</strong></label>
+      <textarea 
+        [(ngModel)]="aboutMe" 
+        rows="4" 
+        placeholder="დაწერეთ მოკლე ინფორმაცია თქვენ შესახებ..." 
+        style="width: 100%; padding: 8px; box-sizing: border-box;"
+      ></textarea>
+    </div>
+
+    <button 
+      (click)="updateProfile()" 
+      [disabled]="isSaving"
+      style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;"
+    >
+      {{ isSaving ? 'ინახება...' : 'ცვლილებების შენახვა' }}
+    </button>
+  </div>
+</div>

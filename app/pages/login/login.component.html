@@ -1,0 +1,82 @@
+<div class="container" style="max-width: 400px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+  <h2>
+    <ng-container *ngIf="isEnrollMode">Course-ში დარეგისტრირება</ng-container>
+    <ng-container *ngIf="!isEnrollMode">{{ isResetMode ? 'პაროლის აღდგენა' : 'შესვლა (Login)' }}</ng-container>
+  </h2>
+
+  <p *ngIf="isEnrollMode && enrollCourseTitle" style="margin-top: -6px; margin-bottom: 14px; font-size: 14px; opacity: 0.85;">
+    კურსი: <strong>{{ enrollCourseTitle }}</strong> (ID: {{ enrollCourseId }})
+  </p>
+
+  <!-- შეცდომის შეტყობინება -->
+  <div *ngIf="errorMessage" style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
+    {{ errorMessage }}
+  </div>
+
+  <!-- კურსში დარეგისტრირების რეჟიმი: მხოლოდ Email, Password, Log in და უკან გამოსვლა -->
+  <div *ngIf="isEnrollMode">
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="email" type="email" placeholder="ელ.ფოსტა" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="password" type="password" placeholder="პაროლი" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <button (click)="login()" style="width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 10px;">
+      Log in
+    </button>
+
+    <button (click)="goBackFromEnroll()" type="button" style="width: 100%; padding: 10px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      უკან გამოსვლა
+    </button>
+  </div>
+
+  <!-- ჩვეულებრივი ლოგინის ფორმა -->
+  <div *ngIf="!isEnrollMode && !isResetMode">
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px;">აირჩიეთ როლი:</label>
+      <select [(ngModel)]="selectedRole" style="width: 100%; padding: 8px;">
+        <option value="Student">Student (სტუდენტი)</option>
+        <option value="Teacher">Teacher (მასწავლებელი)</option>
+        <option value="Admin">Admin (ადმინისტრატორი)</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="email" type="email" placeholder="ელ.ფოსტა" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="password" type="password" placeholder="პაროლი" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <button (click)="login()" style="width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      შესვლა
+    </button>
+
+    <div style="margin-top: 15px; text-align: center;">
+      <a href="#" (click)="isResetMode = true; $event.preventDefault()">პაროლის აღდგენა / განახლება</a>
+    </div>
+
+    <div style="margin-top: 10px; text-align: center;">
+      არ გაქვთ ექაუნთი? <a routerLink="/register" style="color: #28a745; text-decoration: none; font-weight: bold;">რეგისტრაცია</a>
+    </div>
+  </div>
+
+  <!-- პაროლის აღდგენის ფორმა -->
+  <div *ngIf="!isEnrollMode && isResetMode">
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="resetEmail" type="email" placeholder="ჩაწერეთ თქვენი ელ.ფოსტა" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="newPassword" type="password" placeholder="ახალი პაროლი" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <button (click)="updatePassword()" style="width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      პაროლის განახლება
+    </button>
+    <div style="margin-top: 15px; text-align: center;">
+      <a href="#" (click)="isResetMode = false; $event.preventDefault()">← უკან შესვლაზე</a>
+    </div>
+  </div>
+</div>

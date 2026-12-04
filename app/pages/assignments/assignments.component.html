@@ -1,0 +1,97 @@
+<div class="container" style="max-width: 800px; margin: 20px auto; padding: 20px;">
+  
+  <!-- დავალების შექმნის ფორმა (ჩანს მხოლოდ Admin-ისთვის და Teacher-ისთვის) -->
+  <div *ngIf="canManageAssignments()" style="border: 1px solid #d3c5b4; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+    <h2 style="margin-top: 0;">Create Assignment (დავალების შექმნა და გაგზავნა)</h2>
+
+    <!-- ადრესატის არჩევა -->
+    <div style="margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 20px;">
+      <label style="cursor: pointer;">
+        <input type="radio" name="sendMode" value="all" [(ngModel)]="sendMode">
+        <strong>ყველა ჩემს სტუდენტს (ვისაც ნიშნებს ვუწერ)</strong>
+      </label>
+
+      <label style="cursor: pointer;">
+        <input type="radio" name="sendMode" value="specific" [(ngModel)]="sendMode">
+        <strong>კონკრეტულ სტუდენტს (ID-ით)</strong>
+      </label>
+    </div>
+
+    <!-- კონკრეტული სტუდენტის ID (ჩნდება მხოლოდ როცა არჩეულია კონკრეტული სტუდენტი) -->
+    <div *ngIf="sendMode === 'specific'" style="margin-bottom: 15px;">
+      <input type="number" [(ngModel)]="studentId" placeholder="მიუთითეთ სტუდენტის ID (Specific Student ID)" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 4px; font-size: 13px;">Course ID:</label>
+      <input type="number" [(ngModel)]="courseId" placeholder="Course Id" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="title" placeholder="Assignment Title (დავალების სათაური)" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <textarea [(ngModel)]="description" placeholder="Assignment Description (აღწერა)" style="width: 100%; padding: 8px; box-sizing: border-box; height: 80px;"></textarea>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 4px; font-size: 13px;">ბოლო ვადა (Due Date - არასავალდებულო):</label>
+      <input type="date" [(ngModel)]="dueDate" style="padding: 8px;">
+    </div>
+
+    <button (click)="createAssignment()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Create & Send Assignment
+    </button>
+  </div>
+
+  <hr style="margin: 30px 0; border-color: #d3c5b4;">
+
+  <h1>Assignments (Total: {{ assignments.length }})</h1>
+
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="margin-right: 15px;">Back to Dashboard</a>
+    <a routerLink="/courses" style="margin-right: 15px;">View Courses</a>
+    <a routerLink="/lessons">View Lessons</a>
+  </div>
+
+  <hr style="margin: 20px 0; border-color: #d3c5b4;">
+
+  <div *ngIf="assignments.length === 0" style="opacity: 0.8;">დავალებები ჯერ არ არის.</div>
+
+  <!-- დავალებების სია -->
+  <div *ngFor="let assignment of assignments" style="border: 1px solid #d3c5b4; padding: 15px; margin-bottom: 15px; border-radius: 6px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="margin: 0;">{{ assignment.title }}</h3>
+      <span *ngIf="assignment.dueDate" style="background: #5c4033; color: #f3efe6; padding: 3px 10px; border-radius: 10px; font-size: 13px;">
+        ვადა: {{ assignment.dueDate }}
+      </span>
+    </div>
+
+    <p>{{ assignment.description }}</p>
+    <p><strong>Course ID:</strong> {{ assignment.courseId }} | <strong>Assignment ID:</strong> {{ assignment.id }}</p>
+    <p *ngIf="assignment.teacherName && !isAdmin()"><strong>მასწავლებელი:</strong> {{ assignment.teacherName }}</p>
+
+    <!-- ადმინისტრატორის სრული ინფორმაცია -->
+    <ng-container *ngIf="isAdmin()">
+      <p><strong>გამგზავნი მასწავლებელი:</strong> {{ getTeacherDetails(assignment) }}</p>
+      <p *ngIf="assignment.createdAt"><strong>გაგზავნის ზუსტი დრო:</strong> {{ formatDateTime(assignment.createdAt) }}</p>
+      <p *ngIf="assignment.targetDescription"><strong>მიმღები (რეჟიმი):</strong> {{ assignment.targetDescription }}</p>
+
+      <div *ngIf="getResolvedRecipients(assignment).length > 0" style="margin-top: 8px; padding: 10px; background: #faf7f2; border: 1px solid #e3d8c6; border-radius: 6px;">
+        <strong>მიმღები სტუდენტების სრული მონაცემები:</strong>
+        <ul style="margin: 6px 0 0 0; padding-left: 20px;">
+          <li *ngFor="let st of getResolvedRecipients(assignment)" style="margin-bottom: 4px;">
+            {{ st.firstName }} {{ st.lastName }} — Email: {{ st.email || 'N/A' }} | Student ID: {{ st.id }}
+          </li>
+        </ul>
+      </div>
+    </ng-container>
+
+    <!-- წაშლის ღილაკი -->
+    <button *ngIf="canManageAssignments()" (click)="deleteAssignment(assignment.id)" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+      Delete Assignment
+    </button>
+  </div>
+
+</div>

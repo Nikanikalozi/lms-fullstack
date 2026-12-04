@@ -1,0 +1,98 @@
+<div class="container" style="padding: 20px;">
+
+  <!-- სტუდენტისთვის: საგნები და მათში მითითებული მასწავლებლების ID-ები -->
+  <div *ngIf="!canGrade()" style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-bottom: 25px; background-color: #fdfdfd;">
+    <h3 style="margin-top: 0;">საგნები და მასწავლებლების ID-ები</h3>
+
+    <div *ngIf="subjectGroups.length === 0">
+      <p style="margin: 0; opacity: 0.75;">ჯერ არცერთ მასწავლებელს არ აქვს მითითებული საგანი.</p>
+    </div>
+
+    <div *ngFor="let group of subjectGroups" style="margin-bottom: 12px; padding: 10px; border: 1px solid #e2e2e2; border-radius: 6px;">
+      <strong>საგანი: {{ group.subject }}</strong>
+      <ul style="margin: 6px 0 0 0; padding-left: 20px;">
+        <li *ngFor="let t of group.teachers" style="margin-bottom: 4px;">
+          {{ t.fullName }} — <strong>Teacher ID: {{ t.id }}</strong>
+          <button type="button" (click)="teacherId = t.id" style="margin-left: 8px; padding: 2px 8px; cursor: pointer;">
+            აირჩიე ID ({{ t.id }})
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+  
+  <!-- სუბმიშენის გაგზავნის ფორმა (მხოლოდ სტუდენტისთვის; Score ველი მოხსნილია, დამატებულია Teacher ID) -->
+  <div *ngIf="!canGrade()" style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; margin-bottom: 30px; background-color: #f9f9f9;">
+    <h2>Submit Assignment</h2>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 4px;">Assignment ID:</label>
+      <input type="number" [(ngModel)]="assignmentId" placeholder="Assignment ID" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 4px;">Student ID:</label>
+      <input type="number" [(ngModel)]="studentId" placeholder="Student ID" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 4px;">Teacher ID (რომელ მასწავლებელს უგზავნით):</label>
+      <input type="number" [(ngModel)]="teacherId" placeholder="Teacher ID" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 4px;">Submission Content / Answer (Comments to teacher):</label>
+      <textarea [(ngModel)]="content" placeholder="Submission Content / Answer (Comments to teacher)" style="width: 100%; padding: 8px; box-sizing: border-box; height: 80px;"></textarea>
+    </div>
+
+    <button (click)="createSubmission()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Submit
+    </button>
+  </div>
+
+  <hr *ngIf="!canGrade()" style="margin: 30px 0;">
+
+  <h1>Submissions (Total: {{ submissions.length }})</h1>
+
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="margin-right: 15px;">Back to Dashboard</a>
+    <a routerLink="/assignments">View Assignments</a>
+  </div>
+
+  <hr style="margin: 20px 0;">
+
+  <!-- სუბმიშენების სია -->
+  <div *ngFor="let submission of submissions" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 6px; background: #fff;">
+    <h3>Submission #{{ submission.id }}</h3>
+
+    <ng-container *ngIf="isAdmin()">
+      <p><strong>გამგზავნი სტუდენტი:</strong> {{ getStudentFullDetails(submission.studentId) }}</p>
+      <p><strong>მიმღები მასწავლებელი:</strong> {{ getTeacherFullDetails(submission.teacherId) }}</p>
+      <p *ngIf="submission.submittedAt"><strong>გაგზავნის ზუსტი დრო:</strong> {{ formatDateTime(submission.submittedAt) }}</p>
+    </ng-container>
+
+    <ng-container *ngIf="!isAdmin()">
+      <p><strong>სტუდენტი:</strong> {{ getStudentName(submission.studentId) }} (Student ID: {{ submission.studentId }})</p>
+      <p *ngIf="submission.teacherId"><strong>მასწავლებელი:</strong> {{ getTeacherName(submission.teacherId) }} (Teacher ID: {{ submission.teacherId }})</p>
+    </ng-container>
+
+    <p><strong>Assignment ID:</strong> {{ submission.assignmentId }}</p>
+    <p><strong>ჩაბარების აღწერა / პასუხი / კომენტარი:</strong> {{ submission.content }}</p>
+    <p><strong>Score:</strong> {{ submission.score }}</p>
+
+    <!-- მასწავლებლისთვის / ადმინისთვის: ქულის ცვლილების/ჩაწერის ველი -->
+    <div *ngIf="canGrade()" style="margin-top: 10px; padding: 10px; background: #f1f1f1; border-radius: 4px;">
+      <label style="display: block; margin-bottom: 5px; font-weight: bold;">Assign / Update Score:</label>
+      <input type="number" [(ngModel)]="submission.score" style="padding: 5px; width: 100px; margin-right: 10px;">
+      <button (click)="updateScore(submission)" style="padding: 6px 12px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        Save Score
+      </button>
+    </div>
+
+    <!-- წაშლის ღილაკი: სტუდენტს თავისი submission-ისთვის, ადმინს ყველასთვის (მასწავლებელს არ უჩანს) -->
+    <button *ngIf="canDeleteSubmission(submission)" (click)="deleteSubmission(submission.id)" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 15px;">
+      Delete Submission
+    </button>
+  </div>
+
+</div>

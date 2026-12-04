@@ -1,0 +1,39 @@
+<!-- ერთიანდება მენიუც და მომხმარებლის ქმედებებიც, რომელიც ჩანს მხოლოდ ავტორიზაციისას -->
+<nav *ngIf="!isLoginPage()" class="navbar">
+  <div class="nav-links">
+    <a routerLink="/dashboard">Dashboard</a>
+    <a routerLink="/courses">Courses</a>
+    <a routerLink="/lessons">Lessons</a>
+    <a routerLink="/assignments">Assignments</a>
+    <a routerLink="/submissions">Submissions</a>
+    <a routerLink="/chat">Chat</a>
+    <a routerLink="/notifications">Notifications</a>
+    <a routerLink="/friends">Friends</a>
+    <a routerLink="/admin-dashboard" *ngIf="isAdmin()">Admin Dashboard</a>
+    <a routerLink="/profile">Profile</a>
+  </div>
+
+  <div class="nav-actions" style="display: flex; align-items: center; gap: 10px;">
+    <!-- მეგობრობის მოთხოვნები -->
+    <button class="icon-btn" routerLink="/friends" title="Friend Requests" style="background: transparent; border: none; cursor: pointer; font-size: 18px;">
+      👤 <span class="badge" *ngIf="friendRequestsCount > 0" style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px;">{{ friendRequestsCount }}</span>
+    </button>
+
+    <!-- ნოტიფიკაციები -->
+    <button class="icon-btn" routerLink="/notifications" title="Notifications" style="background: transparent; border: none; cursor: pointer; font-size: 18px;">
+      🔔 <span class="badge" *ngIf="notificationsCount > 0" style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px;">{{ notificationsCount }}</span>
+    </button>
+
+    <!-- Dark / Light Mode ღილაკი -->
+    <button (click)="toggleDarkMode()" title="Toggle Dark Mode" style="padding: 6px 12px; background: #8b5a2b; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
+      {{ isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode' }}
+    </button>
+
+    <!-- გასვლა -->
+    <button class="logout-btn" (click)="logout()" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Logout
+    </button>
+  </div>
+</nav>
+
+<router-outlet></router-outlet>

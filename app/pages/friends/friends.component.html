@@ -1,0 +1,48 @@
+<div class="container" style="max-width: 650px; margin: 30px auto; padding: 20px;">
+  
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="text-decoration: none; font-weight: bold;">← უკან Dashboard-ზე</a>
+  </div>
+
+  <h2>მეგობრები და მოთხოვნები (Friends System)</h2>
+
+  <hr style="margin: 20px 0; border-color: #d3c5b4;">
+
+  <!-- მეგობრობის მოთხოვნის გაგზავნა -->
+  <div style="border: 1px solid #d3c5b4; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+    <h3 style="margin-top: 0;">მეგობრობის მოთხოვნის გაგზავნა</h3>
+    <div style="margin-bottom: 15px;">
+      <input type="number" [(ngModel)]="receiverId" placeholder="მომხმარებლის ID (Receiver User ID)" style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;">
+    </div>
+    <button (click)="sendRequest()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      მოთხოვნის გაგზავნა
+    </button>
+  </div>
+
+  <!-- შემოსული მოთხოვნები -->
+  <div style="border: 1px solid #d3c5b4; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+    <h3 style="margin-top: 0;">შემოსული მოთხოვნები ({{ friendRequests.length }})</h3>
+    <div *ngIf="friendRequests.length === 0" style="opacity: 0.8;">ახალი მოთხოვნები არ არის.</div>
+    
+    <div *ngFor="let req of friendRequests" style="border: 1px solid #d3c5b4; padding: 12px; margin-bottom: 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <strong>{{ req.senderName || ('User ID: ' + req.senderId) }}</strong>
+        <div style="font-size: 13px; opacity: 0.8;">ID: {{ req.senderId }}</div>
+      </div>
+      <button (click)="acceptRequest(req.id)" style="padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        დადასტურება
+      </button>
+    </div>
+  </div>
+
+  <!-- მეგობრების სია -->
+  <div style="border: 1px solid #d3c5b4; padding: 20px; border-radius: 8px;">
+    <h3 style="margin-top: 0;">ჩემი მეგობრები ({{ friends.length }})</h3>
+    <div *ngIf="friends.length === 0" style="opacity: 0.8;">მეგობრების სია ჯერ ცარიელია.</div>
+    
+    <div *ngFor="let friend of friends" style="border: 1px solid #d3c5b4; padding: 12px; margin-bottom: 10px; border-radius: 6px;">
+      <strong>{{ friend.name || 'მეგობარი' }}</strong> — ID: {{ friend.friendId || friend.id }}
+    </div>
+  </div>
+
+</div>

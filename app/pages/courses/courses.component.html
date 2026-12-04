@@ -1,0 +1,107 @@
+<div class="container">
+  
+  <!-- კურსის შექმნის და რედაქტირების ფორმა (ჩანს მხოლოდ Admin-ისთვის და Teacher-ისთვის) -->
+  <div *ngIf="canManageCourses()" style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; margin-bottom: 30px; background-color: #f9f9f9;">
+    <h2>{{ editingId === 0 ? 'Create Course' : 'Update Course (ID: ' + editingId + ')' }}</h2>
+
+    <div *ngIf="editingId === 0" style="margin-bottom: 10px;">
+      <label style="display: block; margin-bottom: 4px; font-size: 13px;">Course ID (სურვილისამებრ მიუთითეთ ID ან დატოვეთ ცარიელი ავტომატური ID-ისთვის):</label>
+      <input type="number" [(ngModel)]="courseId" placeholder="Course ID (მაგ: 101)" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <input [(ngModel)]="title" placeholder="Title" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box;">
+
+    <input [(ngModel)]="description" placeholder="Description" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box;">
+
+    <input [(ngModel)]="category" placeholder="Category" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box;">
+
+    <input type="number" [(ngModel)]="duration" placeholder="Duration" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box;">
+
+    <input type="number" [(ngModel)]="price" placeholder="Price" style="width: 100%; padding: 8px; margin-bottom: 15px; box-sizing: border-box;">
+
+    <button *ngIf="editingId === 0" (click)="createCourse()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Create Course
+    </button>
+
+    <button *ngIf="editingId !== 0" (click)="updateCourse()" style="padding: 10px 20px; background-color: #ffc107; color: black; border: none; border-radius: 4px; cursor: pointer;">
+      Save Update
+    </button>
+  </div>
+
+  <hr>
+
+  <h1>Courses (Total: {{ courses.length }})</h1>
+
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="margin-right: 15px;">Back to Dashboard</a>
+    <a routerLink="/lessons">View Lessons</a>
+  </div>
+
+  <hr>
+
+  <!-- კურსების სია -->
+  <div *ngFor="let course of courses" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 6px;">
+    <h3>{{ course.title }}</h3>
+    <p>{{ course.description }}</p>
+    <p><strong>Course ID:</strong> {{ course.id }}</p>
+    <p><strong>Category:</strong> {{ course.category }}</p>
+    <p><strong>Duration:</strong> {{ course.duration }} hours</p>
+    <p><strong>Price:</strong> ${{ course.price }}</p>
+
+    <ng-container *ngIf="isAdmin()">
+      <p><strong>Status:</strong> {{ course.status || 'Active' }}</p>
+      <p><strong>შემქმნელი:</strong> {{ getCreatorInfo(course) }}</p>
+      <p *ngIf="course.createdAt"><strong>შექმნის დრო:</strong> {{ formatDateTime(course.createdAt) }}</p>
+    </ng-container>
+
+    <!-- სტუდენტის მოქმედებები: დარეგისტრირება ყველა კურსზე + Log out მხოლოდ იმ კურსზე, სადაც ჩაწერილია -->
+    <div *ngIf="isStudent()" style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+      <button (click)="goToCourseLogin(course)" style="padding: 7px 14px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        დარეგისტრირება (Enroll)
+      </button>
+
+      <button *ngIf="isStudentEnrolled(course.id)" (click)="askLeaveCourse(course.id)" style="padding: 7px 14px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        Log out
+      </button>
+    </div>
+
+    <!-- დადასტურების ბლოკი კურსიდან გამოსვლისას -->
+    <div *ngIf="isStudent() && confirmLeaveCourseId === course.id" style="margin-top: 10px; padding: 12px; border: 1px solid #dc3545; border-radius: 6px;">
+      <p style="margin: 0 0 10px 0;"><strong>დარწმუნებული ხარ, რომ ნამდვილად გინდა კურსის დატოვება?</strong></p>
+      <button (click)="confirmLeaveCourse(course.id)" style="padding: 6px 14px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 8px;">
+        კი
+      </button>
+      <button (click)="cancelLeaveCourse()" style="padding: 6px 14px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        არა
+      </button>
+    </div>
+
+    <!-- წაშლის და განახლების ღილაკები ჩანს მხოლოდ მასწავლებლისთვის/ადმინისთვის -->
+    <div *ngIf="canManageCourses()" style="margin-top: 10px;">
+      <button (click)="deleteCourse(course.id)" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
+        Delete Course
+      </button>
+
+      <button (click)="fillForUpdate(course)" style="padding: 6px 12px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        Update Course
+      </button>
+    </div>
+
+    <!-- ჩაწერილი სტუდენტების სია Delete Course / Update Course-ის ქვემოთ (Teacher და Admin) -->
+    <div *ngIf="canManageCourses()" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #ddd;">
+      <strong>დარეგისტრირებული სტუდენტები ({{ getEnrolledStudents(course.id).length }}):</strong>
+      <div *ngIf="getEnrolledStudents(course.id).length === 0" style="font-size: 13px; opacity: 0.75; margin-top: 6px;">
+        ამ კურსში სტუდენტები ჯერ არ არიან დარეგისტრირებულები.
+      </div>
+      <ul *ngIf="getEnrolledStudents(course.id).length > 0" style="margin-top: 8px; padding-left: 20px;">
+        <li *ngFor="let st of getEnrolledStudents(course.id)" style="margin-bottom: 6px;">
+          <span><strong>{{ st.firstName }} {{ st.lastName }}</strong></span>
+          <span *ngIf="st.email"> | Email: {{ st.email }}</span>
+          <span> | ID: {{ st.id }}</span>
+          <span *ngIf="isAdmin() && st.enrolledAt"> | დარეგისტრირდა: {{ formatDateTime(st.enrolledAt) }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</div>

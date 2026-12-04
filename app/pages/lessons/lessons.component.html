@@ -1,0 +1,56 @@
+<div class="container" style="padding: 20px;">
+  
+  <!-- ჩანს მხოლოდ მასწავლებლისა და ადმინისთვის! სტუდენტისთვის დამალულია -->
+  <div *ngIf="canCreateLessons()" style="margin-bottom: 30px; padding: 15px; border: 1px solid #d3c5b4; border-radius: 8px;">
+    <h2>Create Lesson</h2>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px;">Course ID:</label>
+      <input type="number" [(ngModel)]="courseId" placeholder="Course Id" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px;">ლექციის თარიღი (კალენდრისთვის):</label>
+      <input type="date" [(ngModel)]="lessonDate" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input [(ngModel)]="title" placeholder="Lesson Title" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <textarea [(ngModel)]="content" placeholder="Lesson Content" style="width: 100%; padding: 8px; box-sizing: border-box; height: 100px;"></textarea>
+    </div>
+
+    <button (click)="createLesson()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Create Lesson
+    </button>
+  </div>
+
+  <h1>Lessons (Total: {{ lessons.length }})</h1>
+
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="margin-right: 15px;">Back to Dashboard</a>
+    <a routerLink="/courses">View Courses</a>
+  </div>
+
+  <hr style="margin: 20px 0;">
+
+  <div *ngFor="let lesson of lessons" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 6px;">
+    <h3>{{ lesson.title }}</h3>
+    <p>{{ lesson.content }}</p>
+    <p><strong>Course ID:</strong> {{ lesson.courseId }}<span *ngIf="getCourseTitle(lesson.courseId)"> ({{ getCourseTitle(lesson.courseId) }})</span></p>
+    <p *ngIf="getLessonSubject(lesson)"><strong>საგანი / კატეგორია:</strong> {{ getLessonSubject(lesson) }}</p>
+    <p *ngIf="getLessonDate(lesson)"><strong>ლექციის თარიღი:</strong> {{ getLessonDate(lesson) }}</p>
+
+    <ng-container *ngIf="isAdmin()">
+      <p><strong>Lesson ID:</strong> {{ lesson.id }}</p>
+      <p><strong>შემქმნელი:</strong> {{ getCreatorDetails(lesson) }}</p>
+      <p *ngIf="lesson.createdAt"><strong>შექმნის დრო:</strong> {{ formatDateTime(lesson.createdAt) }}</p>
+    </ng-container>
+
+    <button *ngIf="canCreateLessons()" (click)="deleteLesson(lesson.id)" style="padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+      Delete Lesson
+    </button>
+  </div>
+</div>

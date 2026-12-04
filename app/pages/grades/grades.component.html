@@ -1,0 +1,59 @@
+<div class="container" style="max-width: 750px; margin: 30px auto; padding: 20px;">
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="font-weight: bold; text-decoration: none;">← უკან Dashboard-ზე</a>
+  </div>
+
+  <h2>შეფასებები და ქულები (Grades)</h2>
+  <hr style="margin: 20px 0; border-color: #d3c5b4;">
+
+  <!-- ქულის დაწერის ფორმა: ჩანს მხოლოდ Teacher-ისთვის (და Admin-ისთვის) -->
+  <div *ngIf="role === 'teacher' || role === 'admin'" style="border: 1px solid #d3c5b4; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+    <h3 style="margin-top: 0;">ახალი ქულის შეტანა</h3>
+    
+    <div style="margin-bottom: 12px;">
+      <input type="number" [(ngModel)]="studentId" placeholder="სტუდენტის ID (Student ID)" style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;">
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <input type="text" [(ngModel)]="subject" placeholder="საგანი / ლექციის დასახელება" style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;">
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <input type="number" [(ngModel)]="score" placeholder="ქულა (მაგ: 95)" style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <input type="text" [(ngModel)]="comment" placeholder="კომენტარი (არასავალდებულო)" style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;">
+    </div>
+
+    <button (click)="addGrade()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      ქულის შენახვა
+    </button>
+  </div>
+
+  <!-- ქულების სია -->
+  <h3>
+    <span *ngIf="role === 'admin'">ყველა სტუდენტის ქულები ({{ grades.length }})</span>
+    <span *ngIf="role === 'teacher'">ჩემ მიერ შეფასებული სტუდენტები ({{ grades.length }})</span>
+    <span *ngIf="role === 'student'">ჩემი ქულები ({{ grades.length }})</span>
+  </h3>
+
+  <div *ngIf="grades.length === 0" style="opacity: 0.8;">ქულები ჯერ არ არის დამატებული.</div>
+
+  <div *ngFor="let g of grades" style="border: 1px solid #d3c5b4; padding: 15px; margin-bottom: 12px; border-radius: 6px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <strong style="font-size: 17px;">{{ g.subject }}</strong>
+      <span style="background: #28a745; color: white; padding: 4px 10px; border-radius: 12px; font-weight: bold;">
+        {{ g.score }} ქულა
+      </span>
+    </div>
+    <p style="margin: 8px 0 4px 0;">
+      <strong>სტუდენტი:</strong> {{ g.studentName }} (ID: {{ g.studentId }})
+    </p>
+    <p style="margin: 4px 0;">
+      <strong>მასწავლებელი:</strong> {{ g.teacherName }} (ID: {{ g.teacherId }})
+    </p>
+    <p *ngIf="g.comment" style="margin: 4px 0; font-style: italic;">"{{ g.comment }}"</p>
+    <small style="opacity: 0.7;">{{ g.date | date:'medium' }}</small>
+  </div>
+</div>

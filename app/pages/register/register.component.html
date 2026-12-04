@@ -1,0 +1,36 @@
+<div class="container" style="max-width: 400px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+  <h2>რეგისტრაცია (Register)</h2>
+
+  <div style="margin-bottom: 15px;">
+    <label style="display: block; margin-bottom: 5px; text-align: left;">აირჩიეთ როლი:</label>
+    <select [(ngModel)]="selectedRole" style="width: 100%; padding: 8px;">
+      <option value="Student">Student (სტუდენტი)</option>
+      <option value="Teacher">Teacher (მასწავლებელი)</option>
+      <option value="Admin">Admin (ადმინისტრატორი)</option>
+    </select>
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <input [(ngModel)]="firstName" type="text" placeholder="სახელი" style="width: 100%; padding: 8px; box-sizing: border-box;">
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <input [(ngModel)]="lastName" type="text" placeholder="გვარი" style="width: 100%; padding: 8px; box-sizing: border-box;">
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <input [(ngModel)]="email" type="email" placeholder="ელ.ფოსტა" style="width: 100%; padding: 8px; box-sizing: border-box;">
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <input [(ngModel)]="password" type="password" placeholder="პაროლი" style="width: 100%; padding: 8px; box-sizing: border-box;">
+  </div>
+
+  <button (click)="register()" style="width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+    რეგისტრაცია
+  </button>
+
+  <div style="margin-top: 15px; text-align: center;">
+    უკვე გაქვთ ექაუნთი? <a routerLink="/login" style="color: #007bff; text-decoration: none;">შესვლა (Login)</a>
+  </div>
+</div>

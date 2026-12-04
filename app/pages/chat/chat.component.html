@@ -1,0 +1,35 @@
+<div class="container" style="max-width: 650px; margin: 30px auto; padding: 20px;">
+  <div style="margin-bottom: 20px;">
+    <a routerLink="/dashboard" style="font-weight: bold; text-decoration: none;">← უკან Dashboard-ზე</a>
+  </div>
+
+  <h2>შეტყობინებები (Chat System)</h2>
+  <hr style="margin: 20px 0; border-color: #d3c5b4;">
+
+  <div style="border: 1px solid #d3c5b4; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+    <h3 style="margin-top: 0;">შეტყობინების გაგზავნა</h3>
+    <p *ngIf="isAdmin()" style="font-size: 13px; opacity: 0.85; margin-top: 0;">
+      ადმინისტრატორის უფლება: შეგიძლიათ მიწეროთ ნებისმიერ მომხმარებელს პირდაპირ მისი ID-ით (მეგობრების სიაში დამატების გარეშე).
+    </p>
+    <div style="margin-bottom: 15px;">
+      <input type="number" [(ngModel)]="recipientId" placeholder="მიმღების ID (Recipient User ID)" style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;">
+    </div>
+    <div style="margin-bottom: 15px;">
+      <textarea [(ngModel)]="messageContent" placeholder="დაწერეთ შეტყობინება..." style="width: 100%; padding: 10px; box-sizing: border-box; height: 80px; border-radius: 4px; border: 1px solid #ccc;"></textarea>
+    </div>
+    <button (click)="sendMessage()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      გაგზავნა
+    </button>
+  </div>
+
+  <h3>შეტყობინებების ისტორია ({{ messages.length }})</h3>
+  <div *ngIf="messages.length === 0" style="opacity: 0.8;">შეტყობინებები ჯერ არ არის.</div>
+
+  <div *ngFor="let msg of messages" style="border: 1px solid #d3c5b4; padding: 15px; margin-bottom: 15px; border-radius: 6px;">
+    <p style="margin: 0 0 8px 0;">
+      <strong>{{ msg.senderName }} (ID: {{ msg.senderId }})</strong> ➔ <strong>{{ msg.recipientName }} (ID: {{ msg.recipientId }})</strong>
+    </p>
+    <p style="margin: 0 0 8px 0;">{{ msg.content }}</p>
+    <small style="opacity: 0.7;">{{ msg.sentAt | date:'medium' }}</small>
+  </div>
+</div>
